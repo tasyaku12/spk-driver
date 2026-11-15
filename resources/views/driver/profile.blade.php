@@ -40,7 +40,7 @@
             <div class="d-flex align-items-center gap-2">
                 <h5 class="fw-bold text-white mb-0">{{ $user->name }}</h5>
                 <span class="badge bg-white text-dark rounded-pill px-2 py-0.5 small fw-bold font-monospace">
-                    {{ $driver ? $driver->kode : 'DRIVER' }}
+                    {{ $driver ? ($driver->no_hp ?? $driver->kode) : 'DRIVER' }}
                 </span>
             </div>
             <div class="small text-white-50 mt-1">
@@ -68,14 +68,14 @@
     <form method="POST" action="{{ route('driver.profile.update') }}">
         @csrf
 
-        <!-- Kode Driver (Readonly) -->
+        <!-- Nomor HP Driver (Readonly) -->
         <div class="mb-3">
-            <label class="form-label small fw-semibold text-muted mb-1">ID Kode Driver</label>
+            <label class="form-label small fw-semibold text-muted mb-1">Nomor HP Driver</label>
             <div class="input-group input-group-sm">
-                <span class="input-group-text bg-light border-0"><i class="bi bi-badge-ad"></i></span>
-                <input type="text" class="form-control bg-light border-0 fw-bold font-monospace" value="{{ $driver ? $driver->kode : '-' }}" readonly>
+                <span class="input-group-text bg-light border-0"><i class="bi bi-telephone"></i></span>
+                <input type="text" class="form-control bg-light border-0 fw-bold font-monospace" value="{{ $driver ? ($driver->no_hp ?? $driver->kode) : '-' }}" readonly>
             </div>
-            <small class="text-muted" style="font-size: 0.7rem;">ID Driver dikelola secara terpusat oleh Admin SPK.</small>
+            <small class="text-muted" style="font-size: 0.7rem;">Nomor HP digunakan sebagai identitas akun dan login Anda.</small>
         </div>
 
         <!-- Nama Lengkap -->

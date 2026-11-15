@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Criteria;
 use Illuminate\Http\Request;
 
@@ -30,19 +31,28 @@ class CriteriaController extends Controller
 
     public function store(Request $r)
     {
-        Criteria::create($r->validate($this->rules()));
+        $validated = $r->validate($this->rules());
+        $criteria = Criteria::create($validated);
+        ActivityLog::record('CREATE', 'Kriteria', "Menambahkan kriteria baru {$criteria->nama} ({$criteria->kode})", $validated);
+
         return back()->with('ok', 'Kriteria ditambahkan. Isi nilai kriteria ini untuk tiap driver di menu Data Penilaian. ' . self::PESAN);
     }
 
     public function update(Request $r, Criteria $criteria)
     {
-        $criteria->update($r->validate($this->rules($criteria->id)));
+        $validated = $r->validate($this->rules($criteria->id));
+        $criteria->update($validated);
+        ActivityLog::record('UPDATE', 'Kriteria', "Memperbarui kriteria {$criteria->nama} ({$criteria->kode})", $validated);
+
         return back()->with('ok', 'Kriteria diperbarui. ' . self::PESAN);
     }
 
     public function destroy(Criteria $criteria)
     {
+        $info = ['id' => $criteria->id, 'kode' => $criteria->kode, 'nama' => $criteria->nama];
         $criteria->delete();   // nilai terkait ikut terhapus (cascade)
+        ActivityLog::record('DELETE', 'Kriteria', "Menghapus kriteria {$info['nama']} ({$info['kode']})", $info);
+
         return back()->with('ok', 'Kriteria dihapus. ' . self::PESAN);
     }
 
@@ -52,7 +62,22 @@ class CriteriaController extends Controller
         $criterias = Criteria::all();
         $total = $criterias->sum('bobot');
         if ($total <= 0) return back()->with('warn', 'Total bobot 0, tidak bisa dinormalisasi.');
-        foreach ($criterias as $c) $c->update(['bobot' => round($c->bobot / $total, 4)]);
-        return back()->with('ok', 'Bobot dinormalisasi (total mendekati 1). ' . self::PESAN);
+
+        $count = $criterias->count();
+        $runningSum = 0;
+        foreach ($criterias as $index => $c) {
+            if ($index === $count - 1) {
+                // Elemen terakhir mengambil sisa agar total tepat 1.0000 (100%)
+                $bobotBaru = round(1.0 - $runningSum, 4);
+            } else {
+                $bobotBaru = round($c->bobot / $total, 4);
+                $runningSum += $bobotBaru;
+            }
+            $c->update(['bobot' => $bobotBaru]);
+        }
+
+        ActivityLog::record('UPDATE', 'Kriteria', 'Melakukan normalisasi bobot seluruh kriteria SPK');
+
+        return back()->with('ok', 'Bobot dinormalisasi (total tepat 100%). ' . self::PESAN);
     }
 }

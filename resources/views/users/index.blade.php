@@ -49,7 +49,7 @@
 <div class="card-soft shadow-sm border-0">
     <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2 border-bottom">
         <form method="GET" class="d-flex gap-2" style="max-width:420px">
-            <input name="q" value="{{ $q ?? '' }}" class="form-control form-control-sm" placeholder="Cari nama, email, role, atau kode driver...">
+            <input name="q" value="{{ $q ?? '' }}" class="form-control form-control-sm" placeholder="Cari nama, email, no. hp, atau role...">
             <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
             @if(!empty($q))<a href="{{ route('users.index') }}" class="btn btn-sm btn-light">Reset</a>@endif
         </form>
@@ -62,6 +62,7 @@
                 <tr>
                     <th width="60">No</th>
                     <th>Nama &amp; Email</th>
+                    <th>Nomor HP</th>
                     <th>
                         <span>Hak Akses (Role)</span>
                         <span class="info-popover-wrapper ms-1">
@@ -105,6 +106,19 @@
                                 <div class="small text-muted">{{ $u->email }}</div>
                             </div>
                         </div>
+                    </td>
+                    <td>
+                        @if(!empty($u->no_hp))
+                            <span class="badge bg-light text-dark border font-monospace px-2.5 py-1.5 shadow-2xs">
+                                <i class="bi bi-telephone-fill text-primary me-1"></i>{{ $u->no_hp }}
+                            </span>
+                        @elseif($u->driver && !empty($u->driver->no_hp))
+                            <span class="badge bg-light text-dark border font-monospace px-2.5 py-1.5 shadow-2xs">
+                                <i class="bi bi-telephone-fill text-primary me-1"></i>{{ $u->driver->no_hp }}
+                            </span>
+                        @else
+                            <span class="text-muted small">-</span>
+                        @endif
                     </td>
                     <td>
                         @if($u->role === 'admin')
@@ -153,7 +167,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6">
+                    <td colspan="7">
                         <div class="empty py-4 text-center">
                             <i class="bi bi-person-x fs-1 text-muted"></i>
                             @if(!empty($q))
@@ -188,7 +202,13 @@
 
                 <div class="mb-3">
                     <label class="form-label fw-semibold small">Alamat Email</label>
-                    <input name="email" type="email" class="form-control" required placeholder="nama@blitz.test">
+                    <input name="email" type="email" class="form-control" required placeholder="nama@gmail.com">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Nomor HP / WhatsApp (Untuk Login)</label>
+                    <input name="no_hp" type="text" class="form-control" placeholder="Contoh: 081298765401">
+                    <small class="text-muted" style="font-size:0.75rem;">Nomor HP digunakan untuk masuk ke akun sistem.</small>
                 </div>
 
                 <div class="mb-3">
@@ -273,6 +293,12 @@
                 <div class="mb-3">
                     <label class="form-label fw-semibold small">Alamat Email</label>
                     <input name="email" type="email" value="{{ $u->email }}" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Nomor HP / WhatsApp (Untuk Login)</label>
+                    <input name="no_hp" type="text" value="{{ $u->no_hp ?? ($u->driver->no_hp ?? '') }}" class="form-control" placeholder="Contoh: 081298765401">
+                    <small class="text-muted" style="font-size:0.75rem;">Nomor HP pengguna untuk masuk ke akun sistem.</small>
                 </div>
 
                 <div class="mb-3">

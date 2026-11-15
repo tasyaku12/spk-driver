@@ -8,6 +8,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
     <title>@yield('title', 'Portal Driver') · Blitz Electric Mobility</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -350,6 +353,10 @@
         <a href="{{ route('driver.dashboard') }}" class="bottom-nav-item {{ request()->routeIs('driver.dashboard') ? 'active' : '' }}">
             <i class="bi bi-speedometer2"></i>
             <span>Performa</span>
+        </a>
+        <a href="{{ route('driver.absensi') }}" class="bottom-nav-item {{ request()->routeIs('driver.absensi*') ? 'active' : '' }}">
+            <i class="bi bi-camera"></i>
+            <span>Absensi</span>
         </a>
         <a href="{{ route('driver.leaderboard') }}" class="bottom-nav-item {{ request()->routeIs('driver.leaderboard') ? 'active' : '' }}">
             <i class="bi bi-trophy"></i>

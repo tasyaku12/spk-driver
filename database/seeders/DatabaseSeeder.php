@@ -11,8 +11,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Akun Admin
-        $admin = User::firstOrCreate(['email' => 'admin@blitz.test'], [
+        $admin = User::firstOrCreate(['email' => 'admin.blitz@gmail.com'], [
             'name'     => 'Admin Blitz',
+            'no_hp'    => '081200000001',
             'role'     => 'admin',
             'password' => Hash::make('password'),
         ]);
@@ -27,9 +28,10 @@ class DatabaseSeeder extends Seeder
             ['kode' => 'C2'],
             ['nama' => 'Jumlah Pengiriman', 'satuan' => 'paket', 'bobot' => 0.25, 'tipe' => 'benefit']
         );
-        $c3 = Criteria::updateOrCreate(
-            ['kode' => 'C3'],
-            ['nama' => 'Absensi', 'satuan' => '%', 'bobot' => 0.15, 'tipe' => 'benefit']
+        Criteria::where('kode', 'C3')->delete();
+        $cAbs = Criteria::updateOrCreate(
+            ['kode' => 'C_ABS'],
+            ['nama' => 'Kehadiran (Absensi)', 'satuan' => 'hari', 'bobot' => 0.15, 'tipe' => 'benefit']
         );
         $c4 = Criteria::updateOrCreate(
             ['kode' => 'C4'],
@@ -73,11 +75,12 @@ class DatabaseSeeder extends Seeder
             );
 
             // Buat / perbarui akun user untuk Driver
-            $email = strtolower($kode) . '@blitz.test';
+            $email = strtolower($kode) . '@gmail.com';
             User::firstOrCreate(
                 ['email' => $email],
                 [
                     'name'      => $nama,
+                    'no_hp'     => $noHp,
                     'role'      => 'driver',
                     'driver_id' => $d->id,
                     'password'  => Hash::make('password'),
@@ -88,7 +91,7 @@ class DatabaseSeeder extends Seeder
             $scores = [
                 [$c1, $tw],
                 [$c2, $jp],
-                [$c3, $ab],
+                [$cAbs, min(26, max(18, round($ab * 0.25)))],
                 [$c4, $rating],
                 [$c5, $gagal],
                 [$c6, $komplain],

@@ -45,7 +45,7 @@
                             <i class="bi bi-envelope text-base"></i>
                         </div>
                         <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
-                               placeholder="nama@blitz.test"
+                               placeholder="nama@gmail.com"
                                class="block w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border-slate-300 focus:border-[#00ADEF] focus:ring focus:ring-[#00ADEF]/20 bg-slate-50/50 transition-all placeholder:text-slate-400 font-medium">
                     </div>
                     <x-input-error :messages="$errors->get('email')" class="mt-1.5 text-xs text-red-500 font-medium" />

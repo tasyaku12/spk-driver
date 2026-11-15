@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Driver;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -29,10 +30,12 @@ class UserController extends Controller
                 $query->where(function ($w) use ($q) {
                     $w->where('name', 'like', "%$q%")
                       ->orWhere('email', 'like', "%$q%")
+                      ->orWhere('no_hp', 'like', "%$q%")
                       ->orWhere('role', 'like', "%$q%")
                       ->orWhereHas('driver', function ($d) use ($q) {
                           $d->where('nama', 'like', "%$q%")
                             ->orWhere('kode', 'like', "%$q%")
+                            ->orWhere('no_hp', 'like', "%$q%")
                             ->orWhere('wilayah', 'like', "%$q%");
                       });
                 });
@@ -78,12 +81,27 @@ class UserController extends Controller
             $driverId = $driver->id;
         }
 
-        User::create([
+        $userNoHp = null;
+        if ($request->filled('no_hp')) {
+            $userNoHp = $request->no_hp;
+        } elseif ($driverId) {
+            $d = Driver::find($driverId);
+            $userNoHp = $d?->no_hp;
+        }
+
+        $newUser = User::create([
             'name'      => $request->name,
             'email'     => $request->email,
+            'no_hp'     => $userNoHp,
             'role'      => $request->role,
             'driver_id' => ($request->role === 'driver') ? $driverId : null,
             'password'  => Hash::make($request->password),
+        ]);
+
+        ActivityLog::record('CREATE', 'User', "Menambahkan pengguna baru {$newUser->name} ({$newUser->email}) role {$newUser->role}", [
+            'name'  => $newUser->name,
+            'email' => $newUser->email,
+            'role'  => $newUser->role,
         ]);
 
         return redirect()->route('users.index')->with('ok', "User baru '{$request->name}' berhasil ditambahkan.");
@@ -129,11 +147,26 @@ class UserController extends Controller
         $user->role = $request->role;
         $user->driver_id = ($request->role === 'driver') ? $driverId : null;
 
+        if ($request->filled('no_hp')) {
+            $user->no_hp = $request->no_hp;
+        } elseif ($driverId) {
+            $d = Driver::find($driverId);
+            if ($d && $d->no_hp) {
+                $user->no_hp = $d->no_hp;
+            }
+        }
+
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
         }
 
         $user->save();
+
+        ActivityLog::record('UPDATE', 'User', "Memperbarui akun pengguna {$user->name} ({$user->email})", [
+            'name'  => $user->name,
+            'email' => $user->email,
+            'role'  => $user->role,
+        ]);
 
         return redirect()->route('users.index')->with('ok', "Data user '{$user->name}' dan perubahan role berhasil disimpan.");
     }
@@ -145,7 +178,13 @@ class UserController extends Controller
         }
 
         $nama = $user->name;
+        $email = $user->email;
         $user->delete();
+
+        ActivityLog::record('DELETE', 'User', "Menghapus akun pengguna {$nama} ({$email})", [
+            'name'  => $nama,
+            'email' => $email,
+        ]);
 
         return redirect()->route('users.index')->with('ok', "User '{$nama}' berhasil dihapus.");
     }

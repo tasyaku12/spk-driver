@@ -317,7 +317,7 @@
                 Halaman {{ $logs->currentPage() }} dari {{ $logs->lastPage() }}
             </span>
             <div>
-                {{ $logs->links() }}
+                {{ $logs->links('pagination::bootstrap-5') }}
             </div>
         </div>
     @endif

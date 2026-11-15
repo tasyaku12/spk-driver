@@ -18,56 +18,51 @@
 <body>
     <h2>Ringkasan Kinerja Driver</h2>
     <div class="sub">
-        Sistem Pendukung Keputusan Pemilihan Driver Terbaik · Metode SAW<br>
+        Evaluasi &amp; Penilaian Kinerja Driver Terbaik<br>
         PT Blitz Electric Mobility<br>
         Periode: <strong>{{ \App\Support\Periode::label($periode) }}</strong>
         · Dicetak: {{ now()->format('d-m-Y H:i') }}
     </div>
 
     <div class="box">
-        <strong>{{ $driver->nama }}</strong> ({{ $driver->kode }})<br>
+        <strong>{{ $driver->nama }}</strong> ({{ $driver->no_hp ?? $driver->kode }})<br>
         Wilayah: {{ $driver->wilayah ?? '-' }} · HP: {{ $driver->no_hp ?? '-' }}<br>
-        Peringkat: <strong>#{{ $hasilDriver->ranking }}</strong> dari {{ $totalEvaluasi }} driver
-        · Skor V: <strong>{{ number_format($hasilDriver->nilai_preferensi, 4) }}</strong>
+        Peringkat: <strong>Juara #{{ $hasilDriver->ranking }}</strong> dari {{ $totalEvaluasi }} driver
+        · Skor Kinerja: <strong>{{ number_format($hasilDriver->nilai_preferensi, 4) }}</strong>
     </div>
 
     @if($rincian)
-        <strong>Rincian SAW (mentah &rarr; normalisasi R &rarr; kontribusi bobot)</strong>
+        <strong>Rincian Capaian Nilai &amp; Indikator Kinerja</strong>
         <table>
             <tr>
                 <th>Kode</th>
-                <th>Kriteria</th>
-                <th class="c">Tipe</th>
-                <th class="r">Mentah</th>
-                <th class="r">R</th>
+                <th>Aspek Penilaian</th>
+                <th class="r">Capaian Anda</th>
                 <th class="r">Bobot</th>
-                <th class="r">Kontribusi</th>
+                <th class="r">Nilai Skor</th>
             </tr>
             @foreach($rincian['rows'] as $row)
                 @php $c = $row['criteria']; @endphp
                 <tr>
                     <td>{{ $c->kode }}</td>
                     <td>{{ $c->nama }}</td>
-                    <td class="c">{{ ucfirst($c->tipe) }}</td>
                     <td class="r">{{ $row['mentah'] }} {{ $c->satuan }}</td>
-                    <td class="r">{{ number_format($row['normalisasi'], 4) }}</td>
-                    <td class="r">{{ number_format($row['bobot'], 2) }}</td>
+                    <td class="r">{{ (int) round($c->bobot * 100) }}%</td>
                     <td class="r">{{ number_format($row['kontribusi'], 4) }}</td>
                 </tr>
             @endforeach
             <tr>
-                <td colspan="6"><strong>Total nilai preferensi (V)</strong></td>
+                <td colspan="4"><strong>Total Skor Kinerja Akhir</strong></td>
                 <td class="r"><strong>{{ number_format($rincian['v'], 4) }}</strong></td>
             </tr>
         </table>
 
-        <strong>Saran perbaikan vs juara 1</strong>
+        <strong>Saran untuk Meningkatkan Peringkat (vs Juara 1)</strong>
         @if($rincian['is_juara1'])
-            <div class="box ok">Anda driver terbaik periode ini. Pertahankan kinerja pada seluruh kriteria.</div>
+            <div class="box ok">Luar biasa! Anda adalah driver terbaik peringkat #1 periode ini. Pertahankan terus kinerja Anda.</div>
         @elseif(!empty($rincian['saran_utama']))
             <div class="box warn">
-                Juara 1: {{ $rincian['juara1']->nama ?? '-' }}
-                (V {{ number_format($rincian['v_juara1'] ?? 0, 4) }})
+                Juara 1 Bulan Ini: <strong>{{ $rincian['juara1']->nama ?? '-' }}</strong>
                 <ul>
                     @foreach($rincian['saran_utama'] as $s)
                         <li>{{ $s['saran'] }}</li>
@@ -75,13 +70,13 @@
                 </ul>
             </div>
         @else
-            <div class="box">Capaian sudah dekat dengan juara 1 pada semua kriteria.</div>
+            <div class="box">Capaian performa Anda sudah sangat dekat dengan juara 1 di semua aspek.</div>
         @endif
     @endif
 
-    <strong>Riwayat evaluasi</strong>
+    <strong>Riwayat Performa Bulanan</strong>
     <table>
-        <tr><th>Periode</th><th class="r">Skor V</th><th class="c">Peringkat</th></tr>
+        <tr><th>Bulan</th><th class="r">Skor Kinerja</th><th class="c">Peringkat</th></tr>
         @forelse($riwayat as $rw)
             <tr>
                 <td>{{ \App\Support\Periode::label($rw->periode) }}</td>

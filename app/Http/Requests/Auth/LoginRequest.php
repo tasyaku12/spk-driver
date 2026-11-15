@@ -42,20 +42,43 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         $loginInput = trim((string) $this->input('email'));
-        $credentials = ['password' => $this->input('password')];
+        $password = (string) $this->input('password');
 
-        if (filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
-            $credentials['email'] = $loginInput;
-        } else {
-            $driver = \App\Models\Driver::where('kode', $loginInput)->first();
+        $user = null;
+
+        // 1. Cari berdasarkan No. HP di tabel users
+        $user = \App\Models\User::where('no_hp', $loginInput)->first();
+
+        // 2. Jika belum ketemu, cari berdasarkan No. HP di tabel drivers
+        if (! $user) {
+            $driver = \App\Models\Driver::where('no_hp', $loginInput)->first();
             if ($driver && $driver->user) {
-                $credentials['email'] = $driver->user->email;
-            } else {
-                $credentials['email'] = $loginInput;
+                $user = $driver->user;
             }
         }
 
-        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
+        // 3. Jika format email, cari berdasarkan email
+        if (! $user && filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
+            $user = \App\Models\User::where('email', $loginInput)->first();
+            if (! $user && $loginInput === 'admin@gmail.com') {
+                $user = \App\Models\User::where('email', 'admin.blitz@gmail.com')->first();
+            }
+        }
+
+        // 4. Fallback: ID kode driver (D001, dst)
+        if (! $user) {
+            $driver = \App\Models\Driver::where('kode', $loginInput)->first();
+            if ($driver && $driver->user) {
+                $user = $driver->user;
+            }
+        }
+
+        // 5. Fallback langsung email username
+        if (! $user) {
+            $user = \App\Models\User::where('email', $loginInput)->first();
+        }
+
+        if (! $user || ! \Illuminate\Support\Facades\Hash::check($password, $user->password)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -63,6 +86,7 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        Auth::login($user, $this->boolean('remember'));
         RateLimiter::clear($this->throttleKey());
     }
 

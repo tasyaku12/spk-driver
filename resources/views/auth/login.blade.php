@@ -69,17 +69,17 @@
                 <form id="loginForm" method="POST" action="{{ route('login') }}" class="mt-5 space-y-4">
                     @csrf
 
-                    <!-- Identifier Input (Email or Driver ID) -->
+                    <!-- Identifier Input (No. HP or Email) -->
                     <div>
                         <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                            ID Driver atau Email
+                            Nomor HP atau Email
                         </label>
                         <div class="relative rounded-xl shadow-sm">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                <i class="bi bi-person text-base"></i>
+                                <i class="bi bi-telephone text-base"></i>
                             </div>
                             <input id="email" type="text" name="email" value="{{ old('email') }}" required autofocus
-                                   placeholder="Contoh: D001 atau admin@blitz.test"
+                                   placeholder="Contoh: 081298765401 atau admin@gmail.com"
                                    class="block w-full pl-10 pr-4 py-2.5 sm:py-2.5 text-base sm:text-sm rounded-xl border-slate-300 focus:border-[#00ADEF] focus:ring focus:ring-[#00ADEF]/20 bg-slate-50/50 transition-all placeholder:text-slate-400 font-medium">
                         </div>
                         <x-input-error :messages="$errors->get('email')" class="mt-1.5 text-xs text-red-500 font-medium" />

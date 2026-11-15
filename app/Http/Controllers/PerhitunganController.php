@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Services\SawService;
 use Illuminate\Http\Request;
 
@@ -11,6 +12,11 @@ class PerhitunganController extends Controller
         $periode = $r->query('periode', now()->format('Y-m'));
         $q = trim((string) $r->query('q'));
         $hasil = $saw->hitung($periode);
+
+        ActivityLog::record('CALCULATE', 'Perhitungan SAW', "Melakukan kalkulasi perankingan SAW driver untuk periode {$periode}", [
+            'periode'      => $periode,
+            'total_dinilai' => count($hasil['pref'] ?? []),
+        ]);
 
         if ($q !== '' && !empty($hasil['drivers'])) {
             $filteredDriverIds = $hasil['drivers']->filter(function ($d) use ($q) {

@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\ArrayExport;
 use App\Imports\NilaiImport;
+use App\Models\ActivityLog;
 use App\Models\Criteria;
 use App\Models\Driver;
 use App\Models\Nilai;
@@ -76,6 +77,12 @@ class NilaiController extends Controller
                 );
             }
         }
+
+        ActivityLog::record('UPDATE', 'Penilaian', "Memperbarui data penilaian driver periode {$r->periode}", [
+            'periode'      => $r->periode,
+            'total_driver' => count($r->nilai),
+        ]);
+
         return redirect()->route('nilai.index', ['periode' => $r->periode])->with('ok', 'Data penilaian disimpan.');
     }
 
@@ -107,6 +114,14 @@ class NilaiController extends Controller
 
         $msg = "Import selesai: {$imp->berhasil} driver diproses.";
         if ($imp->gagal) $msg .= ' Kode driver tidak dikenal: ' . implode(', ', array_unique($imp->gagal)) . '.';
+
+        ActivityLog::record('IMPORT', 'Penilaian', "Mengimpor penilaian driver via file Excel untuk periode {$r->periode} ({$imp->berhasil} diproses)", [
+            'periode'  => $r->periode,
+            'berhasil' => $imp->berhasil,
+            'gagal'    => $imp->gagal ? count($imp->gagal) : 0,
+            'file'     => $r->file('file')->getClientOriginalName(),
+        ]);
+
         return redirect()->route('nilai.index', ['periode' => $r->periode])->with($imp->gagal ? 'warn' : 'ok', $msg);
     }
 }

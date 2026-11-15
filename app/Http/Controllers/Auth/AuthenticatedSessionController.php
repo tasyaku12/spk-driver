@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\ActivityLog;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,14 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
+
+        if ($user) {
+            ActivityLog::record('LOGIN', 'Autentikasi', "Pengguna {$user->name} ({$user->role}) berhasil masuk ke sistem", [
+                'role'  => $user->role,
+                'email' => $user->email,
+            ], $user);
+        }
+
         if ($user && $user->isDriver()) {
             return redirect()->intended(route('driver.dashboard'));
         }
@@ -42,6 +51,14 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        if ($user) {
+            ActivityLog::record('LOGOUT', 'Autentikasi', "Pengguna {$user->name} ({$user->role}) keluar dari sistem", [
+                'role'  => $user->role,
+                'email' => $user->email,
+            ], $user);
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
