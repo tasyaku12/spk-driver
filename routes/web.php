@@ -88,4 +88,33 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Route Bantuan Deployment Hosting Tanpa SSH (InfinityFree / cPanel)
+Route::get('/maintenance-deploy-update', function () {
+    try {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        $outputMigrate = \Illuminate\Support\Facades\Artisan::output();
+
+        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+        $outputOptimize = \Illuminate\Support\Facades\Artisan::output();
+
+        return response("
+            <div style='font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 25px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc;'>
+                <h2 style='color: #16a34a; margin-top:0;'>✅ Update Database & Cache Berhasil!</h2>
+                <p>Migrasi tabel dan pembersihan cache di InfinityFree telah selesai dijalankan.</p>
+                <div style='background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 13px; white-space: pre-wrap;'><strong>Migrate:</strong>\n{$outputMigrate}\n<strong>Optimize:</strong>\n{$outputOptimize}</div>
+                <div style='margin-top: 20px;'>
+                    <a href='/login' style='display: inline-block; background: #00ADEF; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: bold;'>Buka Halaman Login</a>
+                </div>
+            </div>
+        ");
+    } catch (\Throwable $e) {
+        return response("
+            <div style='font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 25px; border: 1px solid #fca5a5; border-radius: 12px; background: #fef2f2;'>
+                <h2 style='color: #dc2626; margin-top:0;'>❌ Gagal Menjalankan Update:</h2>
+                <pre style='background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #fecaca; color: #991b1b;'>{$e->getMessage()}</pre>
+            </div>
+        ", 500);
+    }
+});
+
 require __DIR__ . '/auth.php';
