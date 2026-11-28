@@ -96,32 +96,54 @@
             right: 0;
             background: #ffffff;
             border-top: 1px solid #e2e8f0;
-            padding: 8px 16px 12px;
+            padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
             display: flex;
-            justify-content: space-around;
+            justify-content: space-between;
             align-items: center;
             z-index: 1040;
             box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .bottom-nav-item {
+            flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             text-decoration: none;
             color: #64748b;
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 600;
             transition: all 0.2s ease;
             position: relative;
-            padding: 4px 12px;
-            border-radius: 12px;
+            padding: 5px 2px;
+            border-radius: 10px;
+            margin: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .bottom-nav-item span {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.15;
         }
 
         .bottom-nav-item i {
-            font-size: 1.35rem;
+            font-size: 1.25rem;
             margin-bottom: 2px;
             transition: transform 0.2s;
+            line-height: 1;
         }
 
         .bottom-nav-item.active {
@@ -198,22 +220,44 @@
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            gap: 10px;
-            padding-top: 10px;
+            gap: 8px;
+            padding: 10px 4px 0;
+            width: 100%;
+            box-sizing: border-box;
         }
         .podium-box .p-col {
             flex: 1;
+            min-width: 0;
+            width: 0;
             text-align: center;
             border-radius: 14px 14px 0 0;
-            padding: 14px 6px 10px;
+            padding: 12px 4px 10px;
             color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            box-sizing: border-box;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
-        .podium-box .p1 { background: linear-gradient(180deg, #f59e0b, #d97706); height: 165px; }
-        .podium-box .p2 { background: linear-gradient(180deg, #94a3b8, #64748b); height: 135px; }
-        .podium-box .p3 { background: linear-gradient(180deg, #fb923c, #c2410c); height: 115px; }
-        .podium-box .medal { font-size: 1.8rem; line-height: 1; }
-        .podium-box .name { font-weight: 700; font-size: 0.82rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .podium-box .score { opacity: 0.9; font-size: 0.75rem; }
+        .podium-box .p1 { background: linear-gradient(180deg, #f59e0b, #b45309); height: 165px; z-index: 2; }
+        .podium-box .p2 { background: linear-gradient(180deg, #94a3b8, #475569); height: 135px; z-index: 1; }
+        .podium-box .p3 { background: linear-gradient(180deg, #fb923c, #c2410c); height: 115px; z-index: 1; }
+        .podium-box .medal { font-size: 1.6rem; line-height: 1; margin-bottom: 2px; }
+        .podium-box .name {
+            font-weight: 700;
+            font-size: 0.78rem;
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            max-width: 100%;
+            display: block;
+            padding: 0 2px;
+            box-sizing: border-box;
+        }
+        .podium-box .score { opacity: 0.95; font-size: 0.7rem; white-space: nowrap; }
 
         /* Pure CSS Exclamation Popover */
         .info-popover-wrapper {

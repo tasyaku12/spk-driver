@@ -21,28 +21,28 @@
 
 <!-- Podium Visual Top 3 -->
 @if($rankings->count() >= 3)
-    <div class="card-app mb-3 bg-dark text-white" style="background: linear-gradient(135deg, var(--navy) 0%, #153a5c 100%) !important;">
+    <div class="card-app mb-3 text-white overflow-hidden shadow-sm" style="background: linear-gradient(135deg, var(--navy) 0%, #153a5c 100%) !important; padding: 18px 10px 0;">
         <div class="podium-box">
             <!-- Juara 2 -->
             <div class="p-col p2">
                 <div class="medal">🥈</div>
-                <div class="name">{{ $rankings[1]->driver->nama }}</div>
+                <div class="name" title="{{ $rankings[1]->driver->nama }}">{{ $rankings[1]->driver->nama }}</div>
                 <div class="score">Nilai: {{ number_format($rankings[1]->nilai_preferensi, 4) }}</div>
-                <span class="badge bg-white text-dark mt-2 py-1 px-2 rounded-pill" style="font-size: 0.65rem;">#2</span>
+                <span class="badge bg-white text-dark mt-2 py-1 px-2 rounded-pill fw-bold" style="font-size: 0.65rem;">#2</span>
             </div>
             <!-- Juara 1 -->
             <div class="p-col p1">
                 <div class="medal">🥇</div>
-                <div class="name">{{ $rankings[0]->driver->nama }}</div>
+                <div class="name" title="{{ $rankings[0]->driver->nama }}">{{ $rankings[0]->driver->nama }}</div>
                 <div class="score">Nilai: {{ number_format($rankings[0]->nilai_preferensi, 4) }}</div>
-                <span class="badge bg-white text-dark mt-2 py-1 px-2 rounded-pill" style="font-size: 0.65rem;">#1 Terbaik</span>
+                <span class="badge bg-white text-dark mt-2 py-1 px-2 rounded-pill fw-bold" style="font-size: 0.65rem;">#1 Terbaik</span>
             </div>
             <!-- Juara 3 -->
             <div class="p-col p3">
                 <div class="medal">🥉</div>
-                <div class="name">{{ $rankings[2]->driver->nama }}</div>
+                <div class="name" title="{{ $rankings[2]->driver->nama }}">{{ $rankings[2]->driver->nama }}</div>
                 <div class="score">Nilai: {{ number_format($rankings[2]->nilai_preferensi, 4) }}</div>
-                <span class="badge bg-white text-dark mt-2 py-1 px-2 rounded-pill" style="font-size: 0.65rem;">#3</span>
+                <span class="badge bg-white text-dark mt-2 py-1 px-2 rounded-pill fw-bold" style="font-size: 0.65rem;">#3</span>
             </div>
         </div>
     </div>
