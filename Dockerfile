@@ -1,3 +1,13 @@
+# Stage 1: Build frontend assets dengan Vite
+FROM node:18-alpine AS node-builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY resources/ resources/
+COPY vite.config.js tailwind.config.js postcss.config.js ./
+RUN npm run build
+
+# Stage 2: PHP & Apache
 FROM php:8.2-apache
 
 # Update dan install dependencies sistem yang dibutuhkan untuk Laravel, DomPDF, & Excel
@@ -38,6 +48,9 @@ COPY . .
 
 # Generate classmap autoloading production
 RUN composer dump-autoload --optimize --no-dev
+
+# Salin hasil build Vite dari stage 1 ke folder public/build
+COPY --from=node-builder /app/public/build /var/www/html/public/build
 
 # Buat folder untuk SQLite database
 RUN mkdir -p /var/www/html/database
